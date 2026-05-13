@@ -2,7 +2,7 @@
 
 我自定义的 Claude Code skill 集合。
 
-> Personal collection of Claude Code skills. Bilingual. MIT-spirited.
+> [English version →](./README.en.md)
 
 ## 当前 skill / Current skills
 
