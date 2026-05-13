@@ -4,6 +4,10 @@
 
 > [English version →](./README.en.md)
 
+[![my-skills demo](./promo.gif)](https://yyy900.github.io/my-skills/promo.html)
+
+<sub>▶ <a href="https://yyy900.github.io/my-skills/promo.html">Live demo</a> · <a href="https://x.com/TheZero_yf">@TheZero_yf</a></sub>
+
 ## 当前 skill / Current skills
 
 | Skill | 用途 | What it does |
