@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>gstack — 60+ 个工具，帮 AI 程序员把活干完</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --panel2:#1c2129; --line:#262d37;
+    --fg:#e9eef5; --muted:#8b95a3; --soft:#b8c2d0;
+    --accent:#6aa8ff; --warm:#ffb86b; --ok:#7ee787; --bad:#ff7b72;
+    --c-think:#ffd866;
+    --c-review:#a371f7;
+    --c-orch:#6aa8ff;
+    --c-design:#ff9ec7;
+    --c-qa:#7ee787;
+    --c-perf:#79c0ff;
+    --c-safety:#ff7b72;
+    --c-browser:#ffb86b;
+    --c-mem:#d2a8ff;
+    --c-collab:#5ad7c2;
+    --c-ops:#9ba7b7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{margin:0;font-size:18px;font-weight:700}
+  header .tag{color:var(--muted);font-size:13px;flex:1}
+  .lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .lang button{background:transparent;color:var(--muted);border:0;padding:6px 14px;cursor:pointer;font:inherit;font-size:12px}
+  .lang button.on{background:var(--accent);color:#0a0c0f;font-weight:700}
+
+  .layout{display:grid;grid-template-columns:300px 1fr 360px;grid-template-rows:1fr 90px;height:calc(100% - 56px)}
+  .left{border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+  .mid{position:relative;overflow:auto;background:#0a0d12;padding:24px 28px}
+  .right{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:0}
+  .bottom{grid-column:1 / span 3;border-top:1px solid var(--line);background:var(--panel2);padding:16px 24px;overflow:auto}
+
+  /* left */
+  h2{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:18px 18px 8px}
+  .scene{padding:12px 18px;cursor:pointer;border-left:3px solid transparent;display:flex;flex-direction:column;gap:3px}
+  .scene:hover{background:#1a2028}
+  .scene.active{background:#1d2734;border-left-color:var(--accent)}
+  .scene .icon{font-size:18px}
+  .scene .l{font-weight:600;font-size:14px}
+  .scene .s{color:var(--muted);font-size:12px}
+  .scene-row{display:flex;align-items:flex-start;gap:10px}
+
+  /* category legend */
+  .cats{padding:0 18px 16px}
+  .cat{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;color:var(--soft);cursor:default}
+  .cat .dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+  .cat .n{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+
+  /* middle: stepper */
+  .scene-title{font-size:20px;font-weight:700;margin:0 0 6px}
+  .scene-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+  .lane{display:flex;flex-direction:column;gap:32px}
+  .row{position:relative}
+  .row-label{font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;letter-spacing:.06em}
+  .cards{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+  .card{
+    position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;min-width:150px;max-width:200px;cursor:pointer;
+    transition:transform .12s, border-color .12s, background .12s;
+    display:flex;flex-direction:column;gap:4px
+  }
+  .card:hover{transform:translateY(-2px);border-color:var(--accent);background:#1d2632}
+  .card.active{border-color:var(--accent);background:#1d2632;box-shadow:0 0 0 1px var(--accent) inset}
+  .card .slash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--accent);font-weight:600}
+  .card .what{font-size:13px;color:var(--fg);line-height:1.4}
+  .card .cat-mark{position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:8px 0 0 8px}
+  .arrow{
+    display:flex;align-items:center;justify-content:center;color:var(--muted);
+    font-size:18px;min-width:14px
+  }
+  .step-gap{align-self:center}
+  .group{
+    background:#11161d;border:1px dashed var(--line);border-radius:10px;padding:14px;
+    display:flex;flex-direction:column;gap:8px;min-width:170px
+  }
+  .group-title{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+
+  /* right: detail */
+  .empty{color:var(--muted);padding:24px;font-size:13px;line-height:1.6}
+  .d-head{padding:18px 20px 0}
+  .d-slash{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-size:13px}
+  .d-name{font-size:18px;font-weight:700;margin:4px 0 8px}
+  .d-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;background:#1d2632;color:var(--soft);margin-right:6px}
+  .d-section{padding:14px 20px 0}
+  .d-section h4{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+  .d-body{color:var(--soft);font-size:13px;line-height:1.6}
+  .d-when{padding:14px 20px;background:#11161d;margin:14px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .d-when h4{margin-top:0}
+  .d-related{padding:14px 20px 20px}
+  .d-related a{color:var(--accent);text-decoration:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;display:block;padding:2px 0;cursor:pointer}
+  .d-related a:hover{text-decoration:underline}
+
+  /* bottom: summary */
+  .summary-label{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .summary{font-size:15px;color:var(--fg);line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>gstack</h1>
+  <span class="tag" id="tag"></span>
+  <div class="lang">
+    <button id="bz" class="on">中</button>
+    <button id="be">EN</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="left">
+    <h2 data-i18n="t_scenes"></h2>
+    <div id="scenes"></div>
+    <h2 data-i18n="t_cats"></h2>
+    <div class="cats" id="cats"></div>
+  </aside>
+
+  <main class="mid">
+    <div id="scene-head">
+      <div class="scene-title" id="scene-title"></div>
+      <div class="scene-sub" id="scene-sub"></div>
+    </div>
+    <div class="lane" id="lane"></div>
+  </main>
+
+  <aside class="right">
+    <div class="empty" id="empty"></div>
+    <div id="detail" style="display:none">
+      <div class="d-head">
+        <div class="d-slash" id="d-slash"></div>
+        <div class="d-name" id="d-name"></div>
+        <div id="d-tags"></div>
+      </div>
+      <div class="d-section">
+        <h4 data-i18n="t_what"></h4>
+        <div class="d-body" id="d-what"></div>
+      </div>
+      <div class="d-when">
+        <h4 data-i18n="t_when"></h4>
+        <div class="d-body" id="d-when"></div>
+      </div>
+      <div class="d-related">
+        <h4 data-i18n="t_pair"></h4>
+        <div id="d-pair"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom">
+    <div class="summary-label" data-i18n="t_summary"></div>
+    <div class="summary" id="summary"></div>
+  </div>
+</div>
+
+<script id="DATA" type="application/json">
+{
+  "i18n": {
+    "tagline": {
+      "zh": "60+ 个工具帮 AI 程序员把活干完。点左边「我想做什么」，看哪些工具按什么顺序协作。",
+      "en": "60+ workflow tools for AI coders. Pick a scenario on the left to see which tools fire in what order."
+    },
+    "t_scenes":  {"zh":"我想做什么","en":"What I want to do"},
+    "t_cats":    {"zh":"工具分类","en":"Tool categories"},
+    "t_what":    {"zh":"这工具是干什么的","en":"What it does"},
+    "t_when":    {"zh":"什么时候用","en":"When to use it"},
+    "t_pair":    {"zh":"常一起出现的工具","en":"Often used with"},
+    "t_summary": {"zh":"这个场景一句话总结","en":"This scenario in one line"},
+    "t_select":  {"zh":"在中间的流程里点任一卡片，看它具体在干什么。","en":"Click any card in the flow to see what that tool actually does."}
+  },
+
+  "categories": {
+    "think":   {"zh":"想清楚",      "en":"Think it through",    "color":"--c-think"},
+    "review":  {"zh":"方案评审",    "en":"Plan review",         "color":"--c-review"},
+    "orch":    {"zh":"工作流编排",  "en":"Workflow orchestration","color":"--c-orch"},
+    "design":  {"zh":"设计",        "en":"Design",              "color":"--c-design"},
+    "qa":      {"zh":"QA / 调试",   "en":"QA / debug",          "color":"--c-qa"},
+    "perf":    {"zh":"性能 / 健康", "en":"Performance / health","color":"--c-perf"},
+    "safety":  {"zh":"安全 / 守护", "en":"Safety / guard",      "color":"--c-safety"},
+    "browser": {"zh":"浏览器自动化","en":"Browser automation",  "color":"--c-browser"},
+    "mem":     {"zh":"记忆 / 学习", "en":"Memory / learning",   "color":"--c-mem"},
+    "collab":  {"zh":"AI 协作",     "en":"AI collaboration",    "color":"--c-collab"},
+    "ops":     {"zh":"维护 / 装配", "en":"Ops / setup",         "color":"--c-ops"}
+  },
+
+  "tools": {
+    "office-hours":      {"cat":"think", "what":{"zh":"像 YC 合伙人一样，问你 6 个尖锐问题，确认这事是不是真的值得做。","en":"Asks you 6 pointed YC-style questions to check whether your idea actually deserves to be built."},"when":{"zh":"新想法、不确定要不要做、卡在方向选择时。","en":"New idea, uncertain whether to build, stuck on direction."}},
+    "atomize":           {"cat":"think", "what":{"zh":"你说出一堆零碎需求时，强行把它们合并到「本质上是同一件事」——抵抗按需求逐条派活的反射。","en":"When you list scattered requirements, forces them down to one unifying primitive — fights the patch-by-patch reflex."},"when":{"zh":"列出 3 项以上「我想要 X / Y / Z」时。","en":"Whenever you list 3+ 'I want X / Y / Z' bullets."}},
+    "dynamic-council":   {"cat":"think", "what":{"zh":"针对一个架构问题，去查这个领域的前辈和大师怎么做过，再给你一份候选方案。","en":"Looks up how veterans and master engineers approached this kind of problem, then gives you candidate approaches."},"when":{"zh":"做架构 / 选型 / 系统设计前。","en":"Before any architecture / data structure / system design call."}},
+    "kb-react":          {"cat":"mem",   "what":{"zh":"把碎片想法处理成你个人知识库里的原子断言，找出潜在矛盾和衍生问题。","en":"Reacts on fragments of thought — turns them into atomic claims in your personal KB, surfaces conflicts and follow-ups."},"when":{"zh":"读完一篇文章 / 闪过一个念头 / 想沉淀到知识库时。","en":"After reading something, capturing a thought, or pushing it into the KB."}},
+    "learn":             {"cat":"mem",   "what":{"zh":"管理项目里学到的所有经验，搜索、剪枝、导出。","en":"Manages all learnings from this project — search, prune, export."},"when":{"zh":"问「这个 bug 我们之前不是修过吗」「之前怎么解决类似的」。","en":"'Didn't we fix this before?' / 'How did we handle similar things?'"}},
+
+    "plan-ceo-review":   {"cat":"review","what":{"zh":"以 CEO 视角审你的方案：想得够不够大、scope 该不该扩、有没有 10 星产品的可能。","en":"CEO-mode review of your plan: is it ambitious enough, should scope expand, where's the 10-star product."},"when":{"zh":"有方案文档但对野心 / scope 没把握时。","en":"You have a plan but aren't sure about ambition or scope."}},
+    "plan-design-review":{"cat":"review","what":{"zh":"用设计师的眼睛打分，告诉你哪些维度差了几分、改到 10 分要做什么。","en":"Designer's eye, scores each dimension 0–10, tells you what would make each a 10."},"when":{"zh":"方案里包含 UI / UX、上线前要把视觉锁死。","en":"Plan involves UI/UX and you want visuals locked in before code."}},
+    "plan-eng-review":   {"cat":"review","what":{"zh":"工程经理视角：架构能落地吗？数据流通吗？测试够吗？","en":"Engineering manager review: does the architecture land, does data flow, is test coverage enough."},"when":{"zh":"准备开始写代码前的最后一关。","en":"Last gate before coding starts."}},
+    "plan-devex-review": {"cat":"review","what":{"zh":"开发者体验视角：上手要几分钟？竞品比你好在哪？文档够不够？","en":"Developer-experience review: time-to-hello-world, competitor benchmark, doc friction."},"when":{"zh":"产品是面向开发者的 API / CLI / SDK / 文档。","en":"Product is developer-facing (API, CLI, SDK, docs)."}},
+    "plan-tune":         {"cat":"review","what":{"zh":"元层调节：「这种问题别再问我了 / 这种总该问」。","en":"Meta-level: 'stop asking me this' / 'always ask this'."},"when":{"zh":"觉得 gstack 问的问题太啰嗦或者错过了关键问题。","en":"gstack asks too much, or misses key questions."}},
+    "autoplan":          {"cat":"review","what":{"zh":"把上面 4 个评审串起来一键跑完，最后只让你决策几个真正模糊的点。","en":"Runs all 4 reviews above in sequence; only surfaces a handful of taste decisions to you."},"when":{"zh":"懒得逐个跑评审，想一键搞完。","en":"You don't want to run the reviews one by one."}},
+
+    "ship":              {"cat":"orch",  "what":{"zh":"发布一条龙：跑测试 → 改版本号 → 写 CHANGELOG → 提交 → push → 建 PR。","en":"Ship pipeline: tests → version bump → CHANGELOG → commit → push → open PR."},"when":{"zh":"代码写完、要把它推上去 / 开 PR 时。","en":"Code is ready and you want to push / open a PR."}},
+    "land-and-deploy":   {"cat":"orch",  "what":{"zh":"接力 ship 后：合 PR → 等 CI 和 deploy → 用浏览器去生产验证页面没坏。","en":"Picks up after ship: merge PR → wait for CI/deploy → verify prod in real browser."},"when":{"zh":"PR 评审完了、要真的合并并发布到生产时。","en":"PR is reviewed, time to merge and ship to production."}},
+    "landing-report":    {"cat":"orch",  "what":{"zh":"看现在排队等发布的 PR 和版本号都被谁占了——只看不动。","en":"Read-only dashboard of open PRs and which version slots are claimed."},"when":{"zh":"多人 / 多 workspace 同时在发布、想看一眼队列。","en":"Multiple people / workspaces shipping at once, you want a snapshot."}},
+    "document-release":  {"cat":"orch",  "what":{"zh":"发布完成后，根据 diff 自动更新 README / ARCHITECTURE / CHANGELOG。","en":"After shipping, syncs README / ARCHITECTURE / CHANGELOG to what actually shipped."},"when":{"zh":"PR 合了 / 代码上线后。","en":"After merge or after deploy."}},
+
+    "design-consultation":{"cat":"design","what":{"zh":"从零给项目做完整设计系统：审美方向、字体、颜色、间距，写成 DESIGN.md。","en":"Builds the full design system from scratch — aesthetic, typography, color, spacing — saved to DESIGN.md."},"when":{"zh":"新项目、没有任何设计系统时。","en":"New project, no design system yet."}},
+    "design-shotgun":    {"cat":"design","what":{"zh":"一次生成多个 AI 设计变体，开个对比面板让你挑。","en":"Generates multiple AI design variants and opens a comparison board for you to pick."},"when":{"zh":"想探索「这个 UI 还能长成什么样」。","en":"Exploring what a UI could look like."}},
+    "design-html":       {"cat":"design","what":{"zh":"把敲定的设计稿翻译成可用的生产级 HTML / CSS。","en":"Turns an approved mockup into production-quality HTML / CSS."},"when":{"zh":"设计定稿后，要落到代码。","en":"Design is approved, time to ship code."}},
+    "design-review":     {"cat":"design","what":{"zh":"用设计师的眼睛 QA 已上线的页面：找视觉不一致、间距乱、AI 味、卡顿——然后自动改。","en":"Designer-eye QA on a live page: visual inconsistency, spacing, hierarchy, AI-slop, slow interactions — then fixes them."},"when":{"zh":"页面上线了想做最后的视觉打磨。","en":"Page is live, last polish pass."}},
+
+    "qa":                {"cat":"qa",    "what":{"zh":"用真浏览器系统化测一遍网站，发现 bug 后自动改源码、提交、再验证。","en":"Systematically tests the site in a real browser, then auto-fixes bugs in source, commits, re-verifies."},"when":{"zh":"功能宣称做完了、要确认是不是真能用。","en":"Feature is claimed done, you want to confirm it actually works."}},
+    "qa-only":           {"cat":"qa",    "what":{"zh":"只测不改。出一份带截图和复现步骤的 bug 报告。","en":"Test-only, no fixes. Outputs a bug report with screenshots and repro steps."},"when":{"zh":"你只想要清单、改动留给后续。","en":"You just want the list; fixes come later."}},
+    "investigate":       {"cat":"qa",    "what":{"zh":"系统化追根因：调查 → 分析 → 假设 → 修。不打补丁，必须找到 WHY。","en":"Root-cause loop: investigate → analyze → hypothesize → fix. No symptom patches — must find the WHY."},"when":{"zh":"出 bug、报错、栈溢出、「昨天还好的」。","en":"Bug, error, stack trace, 'worked yesterday'."}},
+    "review":            {"cat":"qa",    "what":{"zh":"上线前的 PR 评审：找 SQL 安全、LLM 边界、隐藏副作用、结构问题。","en":"Pre-landing PR review: SQL safety, LLM trust boundaries, hidden side effects, structural issues."},"when":{"zh":"PR 写完、要合之前。","en":"PR is written, about to merge."}},
+    "simplify":          {"cat":"qa",    "what":{"zh":"找改动里的重复、低效、可复用部分，并替你修掉。","en":"Reviews your changes for reuse / quality / efficiency and fixes what it finds."},"when":{"zh":"改了一大波代码、想知道里面有没有可以收的。","en":"You changed a lot of code and want to know what to tighten."}},
+    "health":            {"cat":"qa",    "what":{"zh":"代码质量看板：把类型检查、lint、测试、死代码、shell lint 揉成一个 0–10 分。","en":"Code-quality dashboard: rolls type-check / lint / tests / dead-code / shell-lint into one 0–10 score with trends."},"when":{"zh":"想看一眼项目整体健康度。","en":"You want a one-shot overall health score."}},
+
+    "benchmark":         {"cat":"perf",  "what":{"zh":"页面性能基线：用真浏览器测加载时间、Core Web Vitals、资源大小，PR 前后对比。","en":"Real-browser performance baselines — page load, Core Web Vitals, resource sizes; before/after diff per PR."},"when":{"zh":"担心改动让页面变慢、或者要定期巡检。","en":"Worried a change made the page slower; or routine perf check."}},
+    "benchmark-models":  {"cat":"perf",  "what":{"zh":"对比 Claude / GPT / Gemini 在同一个任务上的延迟、token、费用、质量。","en":"Side-by-side Claude / GPT / Gemini on the same task — latency, tokens, cost, quality."},"when":{"zh":"想用数据回答「哪个模型其实更适合这件事」。","en":"You want data on 'which model is actually best for X'."}},
+    "devex-review":      {"cat":"perf",  "what":{"zh":"用真浏览器测开发者体验：跑 getting started、计时上手时间、截错误消息。","en":"Real-browser DX audit: runs onboarding, times TTHW, screenshots error messages."},"when":{"zh":"产品面向开发者，要拿真数据验证 DX。","en":"Developer-facing product, want real data on DX."}},
+
+    "cso":               {"cat":"safety","what":{"zh":"按 OWASP Top 10 + STRIDE 做安全审计，含密钥考古、依赖供应链、CI 流水线、LLM 安全。","en":"Security audit (OWASP Top 10 + STRIDE), incl. secrets archaeology, supply chain, CI pipeline, LLM safety."},"when":{"zh":"准备发布敏感功能 / 月度安全巡检。","en":"Before shipping anything sensitive, or monthly security check."}},
+    "careful":           {"cat":"safety","what":{"zh":"在你跑 rm -rf / DROP TABLE / 强推 / hard reset 这种命令前，强制让你二次确认。","en":"Forces a confirm before rm -rf / DROP TABLE / force-push / hard reset and similar destructive commands."},"when":{"zh":"在生产环境 / 共享环境里操作时。","en":"Working in prod or any shared environment."}},
+    "freeze":            {"cat":"safety","what":{"zh":"把这次会话的「能改的目录」锁到一个范围，防止 AI 顺手「修」掉别的代码。","en":"Locks this session's editable dirs to one path — stops the AI from 'fixing' unrelated code."},"when":{"zh":"调试一个模块、不想 AI 改到别处。","en":"Debugging one module, don't want the AI roaming."}},
+    "unfreeze":          {"cat":"safety","what":{"zh":"解除上面这个锁。","en":"Releases the freeze."},"when":{"zh":"调完了、要扩大范围。","en":"Done debugging, scope can widen."}},
+    "guard":             {"cat":"safety","what":{"zh":"careful + freeze 的套餐：危险命令拦截 + 目录限制。","en":"careful + freeze in one — destructive-command guard plus dir-scoped edits."},"when":{"zh":"在生产 / 敏感场景，最高安全档。","en":"Maximum-safety mode in prod / sensitive territory."}},
+
+    "browse":            {"cat":"browser","what":{"zh":"一个常驻的无头浏览器命令工具：开页、点东西、抓状态、截图，做 100ms 以内的事。","en":"Persistent headless-browser CLI: navigate, click, read state, screenshot — all <100ms per call."},"when":{"zh":"任何要「操纵浏览器」的事，都从这开始。","en":"Anything that needs the browser, start here."}},
+    "open-gstack-browser":{"cat":"browser","what":{"zh":"打开一个能看见的 Chromium 窗口，AI 在里面跑你能实时围观。","en":"Opens a visible Chromium window — you watch the AI work in real time."},"when":{"zh":"想亲眼看 AI 在浏览器里点什么。","en":"You want to watch the AI clicking, live."}},
+    "setup-browser-cookies":{"cat":"browser","what":{"zh":"把你真实浏览器里的登录态 cookie 导给 gstack，这样 AI 能测需要登录的页面。","en":"Imports cookies from your real browser into gstack so the AI can hit logged-in pages."},"when":{"zh":"测需要登录的网站之前。","en":"Before testing pages behind login."}},
+    "pair-agent":        {"cat":"collab","what":{"zh":"开一个 ngrok 隧道，让另一个 AI agent（OpenClaw / Hermes / Codex / Cursor 等）借用你的浏览器。","en":"Opens an ngrok tunnel so another AI agent (OpenClaw / Hermes / Codex / Cursor …) can drive your browser."},"when":{"zh":"想让远端 / 另一个 agent 帮你做事。","en":"You want a remote / different agent to do work for you."}},
+    "scrape":            {"cat":"browser","what":{"zh":"从某个页面把数据拽出来。第一次用浏览器原语试，成功后就能秒级复用。","en":"Pulls data from a page. First call prototypes the flow; later calls run in ~200ms."},"when":{"zh":"要从某个页面抓结构化数据。","en":"You need structured data from a page."}},
+    "skillify":          {"cat":"browser","what":{"zh":"把上一个 scrape 的流程固化成永久 skill，下次 200ms 跑完。","en":"Codifies the last successful scrape into a permanent skill — future runs are ~200ms."},"when":{"zh":"scrape 跑通了、想下次秒级复用。","en":"Scrape worked and you want to reuse it instantly."}},
+    "canary":            {"cat":"browser","what":{"zh":"部署完成后让浏览器无人值守地盯着线上：抓 console 错误、性能退化、截图异常。","en":"After deploy, watches the live site unattended — console errors, perf regressions, anomaly screenshots."},"when":{"zh":"刚发布、想自动监控一段时间。","en":"Just shipped, want auto-monitoring for a while."}},
+
+    "context-save":      {"cat":"mem",   "what":{"zh":"把当前的 git 状态、决策、剩余事项存档，方便未来续上。","en":"Saves git state, decisions, and remaining work so any future session can pick up."},"when":{"zh":"要切换上下文、休息、明天再继续。","en":"Switching context, taking a break, picking up tomorrow."}},
+    "context-restore":   {"cat":"mem",   "what":{"zh":"恢复上一次 context-save 的现场，连同 Conductor workspace 切换也能续上。","en":"Loads the last context-save — works across Conductor workspace handoffs."},"when":{"zh":"回来工作时第一件事。","en":"First thing when resuming work."}},
+    "kb-to-tweet-video":  {"cat":"mem",   "what":{"zh":"把你 KB 里的一篇笔记 / 一个论点做成一条短视频。","en":"Turns a note or claim from your KB into a short video."},"when":{"zh":"想把一个想法做成 X 上的推文视频或者讲解视频。","en":"You want to turn a take into a tweet video or explainer."}},
+
+    "codex":             {"cat":"collab","what":{"zh":"调用 OpenAI Codex 给你的代码或方案出第二意见 / 红队挑刺 / 长对话咨询。","en":"OpenAI Codex as a second opinion / red-team / consult — independent diff review, adversarial mode, or just ask."},"when":{"zh":"想要不同模型的第二意见、想被有意挑刺。","en":"You want a different-model second opinion or to be adversarially challenged."}},
+    "oo":                {"cat":"collab","what":{"zh":"把任务委派给 ConnectOnion 网络上的某个远端 agent（按地址）。","en":"Delegate to a remote ConnectOnion agent by address."},"when":{"zh":"知道远端 agent 地址、要它接力做事。","en":"You have a remote agent address and want to hand off."}},
+
+    "retro":             {"cat":"ops",   "what":{"zh":"周回顾：分析 commit、工作模式、代码质量趋势，多人项目还能拆到每人。","en":"Weekly retro: commit history, work patterns, quality trends, per-person if multi-author."},"when":{"zh":"周末 / sprint 结束。","en":"End of week or sprint."}},
+    "make-pdf":          {"cat":"ops",   "what":{"zh":"把任意 Markdown 做成出版级 PDF：合理页边距、智能分页、页码、TOC、水印。","en":"Turns any Markdown into publication-quality PDF — margins, smart breaks, page numbers, TOC, watermark."},"when":{"zh":"要把一份文档交付给非技术 stakeholder。","en":"Handing a doc to non-technical stakeholders."}},
+    "setup-deploy":      {"cat":"ops",   "what":{"zh":"配置 land-and-deploy：识别你的部署平台、生产 URL、健康检查端点。","en":"Configures land-and-deploy: detects your deploy platform, prod URL, health-check endpoints."},"when":{"zh":"项目第一次接入 gstack 部署流。","en":"First-time hooking gstack into a project's deploys."}},
+    "setup-gbrain":      {"cat":"ops",   "what":{"zh":"给这个 coding agent 装一个本地的「持久大脑」服务（PGLite / Supabase）。","en":"Sets up a local persistent-brain service (PGLite / Supabase) for this coding agent."},"when":{"zh":"想让 AI 跨会话有长记忆。","en":"You want the AI to have long-term memory across sessions."}},
+    "gstack-upgrade":    {"cat":"ops",   "what":{"zh":"升级 gstack 到最新版，告诉你新东西。","en":"Upgrades gstack and shows what's new."},"when":{"zh":"想拿到新功能 / 修过的 bug。","en":"You want new features or fixed bugs."}}
+  },
+
+  "scenes": [
+    {
+      "id":"ship_feature",
+      "icon":"🚀",
+      "title":{"zh":"把一个想法做到上线","en":"From idea to production"},
+      "sub":{"zh":"从「这个想法值不值得做」一直到「线上没事」的全程。","en":"From 'is this worth building' all the way to 'live and not broken'."},
+      "summary":{"zh":"想清楚 → 评审 → 写代码 → 测 → 发 → 跟。每一段都有一个工具在帮你。","en":"Think → review → code → test → ship → watch. Each step has a tool helping you."},
+      "rows":[
+        {"label":{"zh":"① 想清楚","en":"① Think it through"},          "items":["office-hours","atomize","dynamic-council"]},
+        {"label":{"zh":"② 评审方案","en":"② Review the plan"},         "items":["autoplan","plan-ceo-review","plan-eng-review","plan-design-review","plan-devex-review"]},
+        {"label":{"zh":"③ 写完之后","en":"③ After coding"},             "items":["review","simplify","qa","design-review"]},
+        {"label":{"zh":"④ 发布","en":"④ Release"},                      "items":["ship","land-and-deploy","canary"]},
+        {"label":{"zh":"⑤ 收尾","en":"⑤ Wrap up"},                      "items":["document-release","retro"]}
+      ]
+    },
+    {
+      "id":"fix_bug",
+      "icon":"🐛",
+      "title":{"zh":"定位并修一个 bug","en":"Find and fix a bug"},
+      "sub":{"zh":"重点：先确认根因再动手，别打补丁。","en":"Key: find the root cause first; don't symptom-patch."},
+      "summary":{"zh":"investigate 必须找到 WHY；freeze 锁住改动范围，防止 AI 顺手把别的地方「修」坏。","en":"investigate must find the WHY; freeze locks your edit scope so the AI doesn't 'fix' unrelated code."},
+      "rows":[
+        {"label":{"zh":"① 锁住改动范围","en":"① Lock edit scope"},   "items":["freeze","guard"]},
+        {"label":{"zh":"② 找根因","en":"② Root cause"},               "items":["investigate","codex"]},
+        {"label":{"zh":"③ 改完验证","en":"③ Verify the fix"},          "items":["review","qa","ship"]}
+      ]
+    },
+    {
+      "id":"test_site",
+      "icon":"🔬",
+      "title":{"zh":"系统测一个网站到底好不好用","en":"Systematically test a website"},
+      "sub":{"zh":"用真浏览器扫一遍，找 bug + 找视觉问题 + 找慢的地方 + 找安全问题。","en":"Real browser sweep: find bugs, visual issues, slow paths, security holes."},
+      "summary":{"zh":"先准备好浏览器和登录态，再让多个角度的工具一起扫。qa 自动修；qa-only 只出报告。","en":"Get the browser + cookies ready, then run multi-angle audits. qa auto-fixes; qa-only just reports."},
+      "rows":[
+        {"label":{"zh":"① 准备浏览器","en":"① Prep the browser"},   "items":["open-gstack-browser","setup-browser-cookies","browse"]},
+        {"label":{"zh":"② 多角度扫","en":"② Multi-angle sweep"},     "items":["qa","qa-only","design-review","benchmark","cso"]},
+        {"label":{"zh":"③ 看健康度","en":"③ Snapshot health"},        "items":["health"]}
+      ]
+    },
+    {
+      "id":"do_design",
+      "icon":"🎨",
+      "title":{"zh":"从一张白纸到一个能用的页面","en":"From blank page to working UI"},
+      "sub":{"zh":"先定设计系统、再探索方向、再落代码、上线后做最后打磨。","en":"Lock the system, explore variants, ship code, then polish after it's live."},
+      "summary":{"zh":"design-consultation 给你「字体颜色间距」的底；design-shotgun 给变体；design-html 翻译成生产代码；design-review 上线后打磨。","en":"design-consultation locks the system; design-shotgun explores; design-html ships code; design-review polishes after live."},
+      "rows":[
+        {"label":{"zh":"① 没有设计系统时","en":"① No design system yet"},   "items":["design-consultation"]},
+        {"label":{"zh":"② 探索方向","en":"② Explore directions"},           "items":["design-shotgun"]},
+        {"label":{"zh":"③ 落到代码","en":"③ Ship as code"},                  "items":["design-html"]},
+        {"label":{"zh":"④ 上线后打磨","en":"④ Polish after live"},          "items":["design-review","plan-design-review"]}
+      ]
+    },
+    {
+      "id":"scrape_data",
+      "icon":"🕸",
+      "title":{"zh":"从某个网站抓数据","en":"Scrape data from a site"},
+      "sub":{"zh":"第一次抓通了之后，可以把流程固化下来，以后 200ms 跑完。","en":"Once it works once, freeze the flow — future runs are ~200ms."},
+      "summary":{"zh":"open-gstack-browser 看着 AI 抓 → scrape 拿数据 → skillify 把流程永久化。","en":"open-gstack-browser to watch, scrape to pull, skillify to make it permanent."},
+      "rows":[
+        {"label":{"zh":"① 准备","en":"① Prep"},                       "items":["open-gstack-browser","setup-browser-cookies"]},
+        {"label":{"zh":"② 第一次抓","en":"② First pass"},              "items":["scrape"]},
+        {"label":{"zh":"③ 固化下来","en":"③ Freeze the flow"},         "items":["skillify"]}
+      ]
+    },
+    {
+      "id":"protect",
+      "icon":"🛡",
+      "title":{"zh":"防止 AI 把代码 / 生产搞砸","en":"Stop the AI breaking your code / prod"},
+      "sub":{"zh":"几条始终在背景里运行，几条按需手动跑。","en":"Some always-on guards; some manual audits."},
+      "summary":{"zh":"guard 是「careful + freeze」的最高档；cso / health / benchmark 是手动巡检。","en":"guard = top-tier (careful + freeze); cso / health / benchmark are manual audits."},
+      "rows":[
+        {"label":{"zh":"① 背景守卫","en":"① Always-on guards"},        "items":["careful","freeze","guard","unfreeze"]},
+        {"label":{"zh":"② 手动巡检","en":"② Manual audits"},            "items":["cso","health","benchmark"]}
+      ]
+    },
+    {
+      "id":"memory",
+      "icon":"🧠",
+      "title":{"zh":"让 AI 跨会话记住事情","en":"Make the AI remember across sessions"},
+      "sub":{"zh":"短期上下文 + 中期项目经验 + 长期个人知识库。","en":"Short-term context + project learnings + personal KB."},
+      "summary":{"zh":"context-save/restore 续命当前会话；learn 沉淀项目经验；kb-react 进个人 KB。","en":"context-save/restore for the session; learn for project lessons; kb-react for personal KB."},
+      "rows":[
+        {"label":{"zh":"① 短期续命","en":"① Short-term continuity"},   "items":["context-save","context-restore"]},
+        {"label":{"zh":"② 项目积累","en":"② Project memory"},           "items":["learn"]},
+        {"label":{"zh":"③ 个人 KB","en":"③ Personal KB"},                "items":["kb-react","kb-to-tweet-video"]},
+        {"label":{"zh":"④ 装持久大脑","en":"④ Install persistent brain"},"items":["setup-gbrain"]}
+      ]
+    },
+    {
+      "id":"collab",
+      "icon":"🤝",
+      "title":{"zh":"让别的 AI 帮你","en":"Get other AIs to help"},
+      "sub":{"zh":"借浏览器、要第二意见、跨网络委派。","en":"Lend the browser, get a second opinion, delegate cross-network."},
+      "summary":{"zh":"pair-agent 借浏览器；codex 要第二意见；oo 远端委派。","en":"pair-agent lends the browser; codex gives a second opinion; oo delegates remotely."},
+      "rows":[
+        {"label":{"zh":"① 借浏览器","en":"① Lend the browser"},        "items":["pair-agent"]},
+        {"label":{"zh":"② 要第二意见","en":"② Second opinion"},        "items":["codex","benchmark-models"]},
+        {"label":{"zh":"③ 远端委派","en":"③ Remote delegation"},        "items":["oo"]}
+      ]
+    },
+    {
+      "id":"setup",
+      "icon":"⚙️",
+      "title":{"zh":"安装 / 配置 / 升级 gstack","en":"Install / configure / upgrade gstack"},
+      "sub":{"zh":"一次性的事，做完就行。","en":"One-time chores — do once."},
+      "summary":{"zh":"配部署、装大脑、升级 gstack 本身；后两个是周期性。","en":"Configure deploy, install brain, upgrade gstack itself."},
+      "rows":[
+        {"label":{"zh":"① 项目级","en":"① Per project"},                "items":["setup-deploy","setup-gbrain"]},
+        {"label":{"zh":"② 工具自身","en":"② gstack itself"},            "items":["gstack-upgrade"]},
+        {"label":{"zh":"③ 调教","en":"③ Tuning"},                        "items":["plan-tune"]}
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+const D = JSON.parse(document.getElementById('DATA').textContent);
+let LANG = 'zh';
+let currentScene = D.scenes[0].id;
+let currentTool = null;
+
+const L = v => (typeof v === 'string' ? v : (v?.[LANG] ?? v?.en ?? ''));
+
+// ---------- count tools per category ----------
+const catCount = {};
+Object.values(D.tools).forEach(t => { catCount[t.cat] = (catCount[t.cat]||0) + 1; });
+
+// ---------- build "paired with" index ----------
+const pairedWith = {};
+D.scenes.forEach(scene => {
+  scene.rows.forEach(row => {
+    row.items.forEach(toolId => {
+      if(!pairedWith[toolId]) pairedWith[toolId] = new Set();
+      row.items.forEach(other => { if(other !== toolId) pairedWith[toolId].add(other); });
+    });
+  });
+});
+
+// ---------- render ----------
+function render(){
+  document.documentElement.lang = LANG;
+  document.getElementById('tag').textContent = L(D.i18n.tagline);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if(D.i18n[k]) el.textContent = L(D.i18n[k]);
+  });
+
+  // scenes list
+  document.getElementById('scenes').innerHTML = D.scenes.map(s => `
+    <div class="scene ${s.id===currentScene?'active':''}" data-id="${s.id}">
+      <div class="scene-row">
+        <div class="icon">${s.icon}</div>
+        <div>
+          <div class="l">${L(s.title)}</div>
+          <div class="s">${L(s.sub)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.querySelectorAll('.scene').forEach(el => {
+    el.addEventListener('click', () => { currentScene = el.dataset.id; currentTool = null; render(); });
+  });
+
+  // categories
+  document.getElementById('cats').innerHTML = Object.entries(D.categories).map(([id,c]) => `
+    <div class="cat"><span class="dot" style="background:var(${c.color})"></span>${L(c)} <span class="n">${catCount[id]||0}</span></div>
+  `).join('');
+
+  // middle: stepper
+  const scene = D.scenes.find(s => s.id === currentScene);
+  document.getElementById('scene-title').textContent = scene.icon + '  ' + L(scene.title);
+  document.getElementById('scene-sub').textContent = L(scene.sub);
+  document.getElementById('summary').textContent = L(scene.summary);
+
+  const laneEl = document.getElementById('lane');
+  laneEl.innerHTML = scene.rows.map((row, rowIdx) => `
+    <div class="row">
+      <div class="row-label">${L(row.label)}</div>
+      <div class="cards">
+        ${row.items.map((toolId, i) => {
+          const tool = D.tools[toolId];
+          if(!tool) return '';
+          const c = D.categories[tool.cat];
+          return `
+            ${i>0 ? `<div class="arrow step-gap">→</div>` : ''}
+            <div class="card ${toolId===currentTool?'active':''}" data-tool="${toolId}">
+              <div class="cat-mark" style="background:var(${c.color})"></div>
+              <div class="slash">/${toolId}</div>
+              <div class="what">${L(tool.what).split('。')[0].split('. ')[0]}${L(tool.what).match(/[。.]/) ? (LANG==='zh'?'。':'.') : ''}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.card').forEach(el => {
+    el.addEventListener('click', () => { currentTool = el.dataset.tool; render(); });
+  });
+
+  // right: detail
+  if(currentTool && D.tools[currentTool]){
+    document.getElementById('empty').style.display = 'none';
+    document.getElementById('detail').style.display = 'block';
+    const t = D.tools[currentTool];
+    const c = D.categories[t.cat];
+    document.getElementById('d-slash').textContent = '/' + currentTool;
+    document.getElementById('d-name').textContent = currentTool;
+    document.getElementById('d-tags').innerHTML =
+      `<span class="d-tag" style="color:var(${c.color})">●  ${L(c)}</span>`;
+    document.getElementById('d-what').textContent = L(t.what);
+    document.getElementById('d-when').textContent = L(t.when);
+    const pairs = [...(pairedWith[currentTool] || [])].slice(0, 12);
+    document.getElementById('d-pair').innerHTML = pairs.length
+      ? pairs.map(p => `<a data-jump="${p}">/${p}</a>`).join('')
+      : `<span style="color:var(--muted)">—</span>`;
+    document.querySelectorAll('#d-pair a').forEach(a => {
+      a.addEventListener('click', () => { currentTool = a.dataset.jump; render(); });
+    });
+  } else {
+    document.getElementById('detail').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+    document.getElementById('empty').textContent = L(D.i18n.t_select);
+  }
+}
+
+document.getElementById('bz').addEventListener('click', () => {
+  LANG='zh';
+  document.getElementById('bz').classList.add('on');
+  document.getElementById('be').classList.remove('on');
+  render();
+});
+document.getElementById('be').addEventListener('click', () => {
+  LANG='en';
+  document.getElementById('be').classList.add('on');
+  document.getElementById('bz').classList.remove('on');
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
