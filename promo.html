@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Follow @TheZero_yf</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#0a0a0f; --fg:#f5f6fa; --muted:#9ba0b3;
+    --accent:#5ab1ff; --accent2:#a371f7; --pink:#ff9ec7; --warm:#ffd866;
+    --x:#1d9bf0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;
+    font:18px/1.5 -apple-system,"PingFang SC","Segoe UI",system-ui,sans-serif}
+
+  body::before, body::after{
+    content:"";position:fixed;inset:-10%;pointer-events:none;z-index:0;
+  }
+  body::before{
+    background:
+      radial-gradient(ellipse 55% 45% at 25% 30%, rgba(90,177,255,.30), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 75% 70%, rgba(163,113,247,.26), transparent 60%),
+      radial-gradient(ellipse 40% 50% at 50% 90%, rgba(255,158,199,.16), transparent 60%);
+    animation:drift 14s ease-in-out infinite alternate;
+    filter:blur(20px);
+  }
+  body::after{
+    background:radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%);
+  }
+  @keyframes drift{
+    0%   { transform: translate(-3%,-2%) scale(1) rotate(0); }
+    50%  { transform: translate(3%, 2%)  scale(1.06) rotate(2deg); }
+    100% { transform: translate(-2%, 3%) scale(1.02) rotate(-1deg); }
+  }
+
+  .stage{
+    position:relative;z-index:1;width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:6vw;
+  }
+  .inner{max-width:900px;width:100%}
+
+  .avatar{
+    width:140px;height:140px;border-radius:50%;
+    background:linear-gradient(135deg,#6a47ff 0%,#4a8aff 50%,#5ad7c2 100%);
+    margin:0 auto 26px;display:flex;align-items:center;justify-content:center;
+    font-size:64px;font-weight:800;color:#fff;letter-spacing:-2px;
+    border:3px solid rgba(255,255,255,.12);
+    box-shadow:0 10px 60px rgba(90,177,255,.4), 0 0 0 0 rgba(90,177,255,.5);
+    overflow:hidden;position:relative;
+    animation:halo 3s ease-in-out infinite, rise 1.2s .1s both;
+  }
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  @keyframes halo{
+    0%,100%{ box-shadow:0 10px 60px rgba(90,177,255,.4), 0 0 0 0 rgba(90,177,255,.45); }
+    50%   { box-shadow:0 10px 70px rgba(163,113,247,.55), 0 0 0 18px rgba(90,177,255,0); }
+  }
+
+  .handle{
+    display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:18px;margin-bottom:8px;
+    animation:rise 1.2s .25s both;
+  }
+  .handle .name{color:var(--fg);font-weight:700;font-size:22px}
+  .handle .check{width:20px;height:20px;color:var(--x)}
+
+  .big{
+    font-size:clamp(48px,7vw,96px);font-weight:800;letter-spacing:-2.5px;line-height:1.02;
+    margin:28px 0 12px;animation:rise 1.2s .4s both;
+  }
+  .big em{
+    font-style:normal;
+    background:linear-gradient(90deg,#5ab1ff,#a371f7,#ff9ec7,#ffd866,#5ab1ff);
+    background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:hue 6s linear infinite;
+  }
+  @keyframes hue{ 0%{background-position:0% 50%} 100%{background-position:300% 50%} }
+
+  .tag{color:var(--muted);font-size:clamp(16px,1.6vw,22px);margin-bottom:36px;animation:rise 1.2s .55s both}
+
+  .links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:rise 1.2s .7s both}
+  .links a{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 26px;border-radius:999px;text-decoration:none;font-weight:700;font-size:18px;
+    border:1px solid #1f1f2e;background:#0d0d18;color:var(--fg);
+    transition:transform .15s;
+  }
+  .links a.x{
+    background:var(--x);border-color:var(--x);color:#fff;
+    box-shadow:0 8px 30px rgba(29,155,240,.4);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100% { transform:translateY(0);   box-shadow:0 8px 30px rgba(29,155,240,.4); }
+    50%     { transform:translateY(-3px);box-shadow:0 14px 40px rgba(29,155,240,.6); }
+  }
+  .links a svg{width:20px;height:20px}
+
+  .repo{
+    margin-top:36px;color:var(--muted);font-size:14px;letter-spacing:.06em;
+    font-family:ui-monospace,Menlo,"SF Mono",monospace;animation:rise 1.2s .9s both;
+  }
+  .repo b{color:var(--fg);font-weight:600}
+
+  @keyframes rise{
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* sparkle dots */
+  .spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;pointer-events:none;z-index:1}
+  .spark.s1{top:18%;left:12%;animation:sparkle 4s 0.0s ease-in-out infinite}
+  .spark.s2{top:30%;right:14%;animation:sparkle 5s 0.7s ease-in-out infinite}
+  .spark.s3{bottom:24%;left:18%;animation:sparkle 4.5s 1.3s ease-in-out infinite}
+  .spark.s4{bottom:18%;right:20%;animation:sparkle 5.5s 2.1s ease-in-out infinite}
+  .spark.s5{top:48%;left:8%;animation:sparkle 6s 0.5s ease-in-out infinite}
+  .spark.s6{top:55%;right:9%;animation:sparkle 6s 2.6s ease-in-out infinite}
+  @keyframes sparkle{
+    0%,100% { opacity:0; transform: scale(.4); }
+    50%     { opacity:.9; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+  <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+  <div class="spark s4"></div><div class="spark s5"></div><div class="spark s6"></div>
+
+  <div class="stage">
+    <div class="inner">
+      <div class="avatar"><img src="avatar.png" alt="" onerror="this.remove()" />T</div>
+      <div class="handle">
+        <span class="name">TheZero</span>
+        <span class="check"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.866.25 1.336.25 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.77 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg></span>
+        <span>· @TheZero_yf</span>
+      </div>
+
+      <div class="big">Follow along.<br><em>Build along.</em></div>
+      <div class="tag">Personal Claude Code skills, shipping in the open.</div>
+
+      <div class="links">
+        <a class="x" href="https://x.com/TheZero_yf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Follow @TheZero_yf
+        </a>
+        <a href="https://github.com/yyy900/my-skills" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.2.9 2.4v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          ⭐ on GitHub
+        </a>
+      </div>
+
+      <div class="repo">github.com/yyy900/<b>my-skills</b></div>
+    </div>
+  </div>
+</body>
+</html>
